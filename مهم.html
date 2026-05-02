@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم المتجر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --primary: #00C896;
+  --primary-light: #E6FAF5;
+  --primary-dark: #009970;
+  --bg: #F4F6F9;
+  --sidebar: #ffffff;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --text-muted: #8a94a6;
+  --border: #eaedf3;
+  --danger: #FF4D6D;
+  --danger-light: #FFF0F3;
+  --warning: #FF9F43;
+  --warning-light: #FFF5EC;
+  --info: #4a90d9;
+  --info-light: #EEF4FD;
+  --success: #28c76f;
+  --success-light: #EAFAF1;
+  --sidebar-width: 260px;
+  --radius: 14px;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar);
+  min-height: 100vh;
+  position: fixed;
+  right: 0; top: 0;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 38px; height: 38px;
+  background: var(--primary);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 900; color: white;
+}
+
+.logo-text { font-size: 20px; font-weight: 900; color: var(--text); }
+.logo-text span { color: var(--primary); }
+
+.sidebar-menu { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+.menu-label {
+  font-size: 10px; font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+  padding: 8px 12px 4px;
+  text-transform: uppercase;
+}
+
+.menu-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 14px; font-weight: 500;
+  margin-bottom: 2px;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.menu-item:hover { background: var(--bg); color: var(--text); }
+.menu-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+.menu-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+.user-avatar {
+  width: 36px; height: 36px;
+  background: var(--primary);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 14px; font-weight: 700;
+}
+
+.user-name { font-size: 13px; font-weight: 600; }
+.user-role { font-size: 11px; color: var(--text-muted); }
+
+/* ── Main ── */
+.main {
+  margin-right: var(--sidebar-width);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Topbar ── */
+.topbar {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+
+.page-title { font-size: 18px; font-weight: 700; }
+.page-sub { font-size: 13px; color: var(--text-muted); margin-top: 1px; }
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+.btn {
+  padding: 8px 18px;
+  border-radius: 9px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+  transition: all 0.2s;
+}
+
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline { background: white; color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--bg); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* ── Content ── */
+.content { padding: 24px 28px; flex: 1; }
+
+/* ── Panels ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── Stat Cards ── */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+
+.stat-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.stat-icon {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.stat-icon svg { width: 24px; height: 24px; }
+.stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.stat-val { font-size: 22px; font-weight: 700; }
+.stat-change { font-size: 11px; margin-top: 2px; }
+.pos { color: var(--success); } .neg { color: var(--danger); }
+
+/* ── Charts Row ── */
+.chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-card {
+  background: white; border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.chart-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.chart-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+.chart-wrap { position: relative; height: 220px; }
+
+/* ── Bottom Grid ── */
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+.card {
+  background: white; border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-title { font-size: 14px; font-weight: 700; }
+.card-link { font-size: 12px; color: var(--primary); cursor: pointer; text-decoration: none; }
+
+/* ── Table ── */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: right; padding: 8px 10px; color: var(--text-muted); font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
+td { padding: 10px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border: none; }
+.prod-img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-success { background: var(--success-light); color: #1a7a4a; }
+.badge-danger { background: var(--danger-light); color: #b02040; }
+.badge-warning { background: var(--warning-light); color: #a05a10; }
+.badge-info { background: var(--info-light); color: #1a5090; }
+.badge-muted { background: var(--bg); color: var(--text-muted); }
+
+/* ── Order Item ── */
+.order-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.order-item:last-child { border: none; }
+.order-id { font-size: 13px; font-weight: 600; }
+.order-date { font-size: 11px; color: var(--text-muted); }
+.order-price { font-size: 14px; font-weight: 700; color: var(--primary); }
+
+/* ── Customer interaction ── */
+.interact-row {
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 10px 0;
+  text-align: center;
+}
+.interact-num { font-size: 22px; font-weight: 700; }
+.interact-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.interact-divider { width: 1px; height: 40px; background: var(--border); }
+
+/* ── Alert Banner ── */
+.alert-banner {
+  border-radius: var(--radius); padding: 14px 18px;
+  margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px;
+  border: 1px solid;
+}
+.alert-danger { background: var(--danger-light); border-color: #ffb3bf; color: #8a1530; }
+.alert-warning { background: var(--warning-light); border-color: #ffd4a0; color: #7a4000; }
+.alert-success { background: var(--success-light); border-color: #9de8c0; color: #0e5c33; }
+.alert-icon { font-size: 18px; margin-top: 1px; }
+.alert-msg { font-size: 13px; font-weight: 500; line-height: 1.6; }
+.alert-title { font-weight: 700; margin-bottom: 2px; }
+
+/* ── Forms ── */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; color: var(--text); }
+.form-control {
+  width: 100%; padding: 9px 13px;
+  border: 1px solid var(--border); border-radius: 9px;
+  font-family: 'Cairo', sans-serif; font-size: 13px;
+  background: white; color: var(--text);
+  transition: border 0.2s;
+}
+.form-control:focus { outline: none; border-color: var(--primary); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* ── Profit preview ── */
+.preview-box {
+  background: var(--bg); border-radius: 10px; padding: 14px;
+  margin-top: 10px; display: none;
+}
+.preview-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+.preview-total { font-size: 16px; font-weight: 700; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; }
+
+/* ── Report ── */
+.report-box {
+  background: var(--bg); border-radius: 10px; padding: 20px;
+  font-size: 13px; line-height: 2; white-space: pre-wrap;
+  border: 1px solid var(--border); display: none; margin-top: 14px;
+  font-family: 'Courier New', monospace;
+}
+
+/* ── Reports Panel Redesign ── */
+.reports-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.reports-header-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(0,200,150,0.3);
+}
+.reports-header-text h2 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.reports-header-text p { font-size: 12px; color: var(--text-muted); }
+
+.report-config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.report-type-card {
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+}
+.report-type-card:hover { border-color: var(--primary); background: var(--primary-light); }
+.report-type-card.selected { border-color: var(--primary); background: var(--primary-light); }
+.report-type-card.selected .rtc-icon { background: var(--primary); color: white; }
+.rtc-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.rtc-label { font-size: 13px; font-weight: 600; }
+.rtc-desc  { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+.period-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.period-tab {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: white;
+  font-family: 'Cairo', sans-serif;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-muted);
+}
+.period-tab:hover { border-color: var(--primary); color: var(--primary); }
+.period-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  box-shadow: 0 3px 10px rgba(0,200,150,0.3);
+}
+
+.report-actions-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.report-visual-output {
+  display: none;
+  margin-top: 4px;
+}
+.report-visual-output.visible { display: block; }
+
+.report-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.rsc {
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+.rsc-label { font-size: 11px; font-weight: 600; opacity: 0.75; margin-bottom: 6px; }
+.rsc-val   { font-size: 20px; font-weight: 800; }
+
+.report-section {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.report-section-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+}
+.report-section-header span { font-size: 15px; font-weight: 700; }
+.report-section-body { padding: 0; }
+.report-section-body table { font-size: 13px; }
+
+.report-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--bg);
+  border-radius: 10px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.report-footer-bar strong { color: var(--text); }
+
+/* ── Products Big Table ── */
+.table-wrap { overflow-x: auto; }
+.search-bar {
+  display: flex; gap: 10px; margin-bottom: 16px; align-items: center;
+}
+.search-input {
+  flex: 1; padding: 9px 13px;
+  border: 1px solid var(--border); border-radius: 9px;
+  font-family: 'Cairo', sans-serif; font-size: 13px;
+}
+.search-input:focus { outline: none; border-color: var(--primary); }
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 999;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: 16px;
+  width: 520px; max-width: 95vw;
+  padding: 28px; position: relative;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 20px; }
+.modal-close {
+  position: absolute; top: 16px; left: 20px;
+  background: none; border: none; font-size: 22px;
+  cursor: pointer; color: var(--text-muted);
+  line-height: 1;
+}
+
+/* ── Toast ── */
+.toast-container { position: fixed; bottom: 24px; left: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--text); color: white;
+  padding: 12px 18px; border-radius: 10px;
+  font-size: 13px; font-weight: 500;
+  animation: slideIn 0.3s ease;
+  display: flex; align-items: center; gap: 8px;
+  min-width: 260px;
+}
+.toast.success { background: var(--success); }
+.toast.danger { background: var(--danger); }
+.toast.warning { background: var(--warning); }
+@keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ── Empty State ── */
+.empty { text-align: center; padding: 40px; color: var(--text-muted); }
+.empty-icon { font-size: 40px; margin-bottom: 10px; }
+.empty-text { font-size: 14px; }
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .bottom-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 800px) {
+  .sidebar { display: none; }
+  .main { margin-right: 0; }
+  .chart-row { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .content { padding: 16px; }
+  .topbar { padding: 12px 16px; }
+  .topbar-actions { gap: 6px; }
+  .topbar-actions .btn { padding: 6px 10px; font-size: 12px; }
+  #db-indicator { font-size: 10px; }
+}
+
+/* بطاقات الأرباح - موبايل */
+.profit-table-desktop { display: block; }
+.profit-cards-mobile  { display: none; }
+
+.profit-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: white;
+}
+.profit-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.profit-card-name { font-size: 15px; font-weight: 700; }
+.profit-card-cat  { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.profit-card-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.profit-card-item {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.profit-card-item-label { font-size: 10px; color: var(--text-muted); margin-bottom: 3px; }
+.profit-card-item-val   { font-size: 14px; font-weight: 700; }
+
+@media (max-width: 700px) {
+  .profit-table-desktop { display: none; }
+  .profit-cards-mobile  { display: block; }
+  .profits-stats-grid   { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">م</div>
+    <div class="logo-text">متجر<span>ي</span></div>
+  </div>
+  <div class="sidebar-menu">
+    <div class="menu-label">الرئيسية</div>
+    <a class="menu-item active" onclick="showPanel('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      لوحة التحكم
+    </a>
+
+    <div class="menu-label">إدارة المتجر</div>
+    <a class="menu-item" onclick="showPanel('products',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M12 3v18M3 8l9 5 9-5"/></svg>
+      المنتجات
+    </a>
+    <a class="menu-item" onclick="showPanel('orders',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      الطلبات
+    </a>
+    <a class="menu-item" onclick="showPanel('customers',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      العملاء
+    </a>
+
+    <div class="menu-label">الأرباح والتقارير</div>
+    <a class="menu-item" onclick="showPanel('profits',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      الأرباح والخسائر
+    </a>
+    <a class="menu-item" onclick="showPanel('alerts',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      التنبيهات
+      <span id="alert-badge" style="background:var(--danger);color:white;border-radius:20px;padding:1px 7px;font-size:11px;margin-right:auto;display:none">0</span>
+    </a>
+    <a class="menu-item" onclick="showPanel('reports',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      التقارير
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">م</div>
+      <div>
+        <div class="user-name">مدير المتجر</div>
+        <div class="user-role">مسؤول أول</div>
+      </div>
+    </div>
+    <button onclick="resetDatabase()" style="width:100%;margin-top:10px;padding:7px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--danger);font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      إعادة تعيين البيانات
+    </button>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">لوحة التحكم</div>
+      <div class="page-sub" id="page-sub">مرحباً! إليك ملخص متجرك اليوم</div>
+    </div>
+    <div class="topbar-actions">
+      <div id="db-indicator" style="font-size:11px;color:var(--success);display:flex;align-items:center;gap:5px;font-weight:600;background:var(--success-light);padding:5px 10px;border-radius:20px">
+        <span style="width:7px;height:7px;background:var(--success);border-radius:50%;display:inline-block"></span>
+        محفوظ تلقائياً
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="exportDatabase()" title="تصدير نسخة احتياطية">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        نسخ احتياطي
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="importDatabase()" title="استيراد بيانات">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        استيراد
+      </button>
+      <button class="btn btn-outline" onclick="showModal('addProductModal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        منتج جديد
+      </button>
+      <button class="btn btn-primary" onclick="showModal('addOrderModal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        طلب جديد
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div id="panel-dashboard" class="panel active">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#E6FAF5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00C896" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">إجمالي المبيعات</div>
+            <div class="stat-val" id="s-total-sales">0 د.ل</div>
+            <div class="stat-change pos" id="s-sales-change">+0%</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#EEF4FD">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#4a90d9" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">إجمالي الزوار</div>
+            <div class="stat-val" id="s-visitors">0</div>
+            <div class="stat-change pos">+12%</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#FFF5EC">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">عدد الطلبات</div>
+            <div class="stat-val" id="s-orders">0</div>
+            <div class="stat-change pos">+0%</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#EAFAF1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#28c76f" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">صافي الربح</div>
+            <div class="stat-val" id="s-profit">0 د.ل</div>
+            <div class="stat-change" id="s-profit-change">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-card">
+          <div class="chart-title">مبلغ المبيعات</div>
+          <div class="chart-sub">آخر 7 أيام</div>
+          <div class="chart-wrap"><canvas id="salesChart" role="img" aria-label="مبيعات آخر 7 أيام">بيانات المبيعات</canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">الأرباح والخسائر</div>
+          <div class="chart-sub">حسب المنتج</div>
+          <div class="chart-wrap"><canvas id="profitChart" role="img" aria-label="أرباح وخسائر المنتجات">بيانات الأرباح</canvas></div>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">أفضل منتجات مبيعاً</div>
+            <a class="card-link" onclick="showPanel('products',null)">عرض الكل ←</a>
+          </div>
+          <table>
+            <thead><tr><th>المنتج</th><th>الكمية</th><th>الإيراد</th></tr></thead>
+            <tbody id="top-products"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">آخر الطلبات</div>
+            <a class="card-link" onclick="showPanel('orders',null)">عرض الكل ←</a>
+          </div>
+          <div id="recent-orders"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">تفاعل العملاء</div></div>
+          <div class="interact-row">
+            <div><div class="interact-num" id="c-orders">0</div><div class="interact-label">الطلبات</div></div>
+            <div class="interact-divider"></div>
+            <div><div class="interact-num" id="c-carts">0</div><div class="interact-label">السلات النشطة</div></div>
+            <div class="interact-divider"></div>
+            <div><div class="interact-num" id="c-visits">0</div><div class="interact-label">الزيارات</div></div>
+          </div>
+          <div style="margin-top:16px">
+            <div class="card-title" style="margin-bottom:10px">حركة الطلبات</div>
+            <div style="display:flex;flex-direction:column;gap:8px" id="order-status-bars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PRODUCTS ═══ -->
+    <div id="panel-products" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">جميع المنتجات</div>
+          <button class="btn btn-primary btn-sm" onclick="showModal('addProductModal')">+ إضافة منتج</button>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" placeholder="بحث عن منتج..." oninput="filterProducts(this.value)">
+          <select class="form-control" style="width:140px" onchange="filterCategory(this.value)">
+            <option value="">كل الفئات</option>
+            <option>غذاء ومشروبات</option>
+            <option>ملابس</option>
+            <option>إلكترونيات</option>
+            <option>أدوات منزلية</option>
+            <option>أخرى</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>المنتج</th><th>الفئة</th><th>التكلفة</th><th>سعر البيع</th><th>الكمية</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+            <tbody id="products-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ORDERS ═══ -->
+    <div id="panel-orders" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">سجل الطلبات</div>
+          <button class="btn btn-primary btn-sm" onclick="showModal('addOrderModal')">+ طلب جديد</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم الطلب</th><th>المنتج</th><th>الكمية</th><th>سعر البيع</th><th>التكلفة</th><th>الربح</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+            <tbody id="orders-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CUSTOMERS ═══ -->
+    <div id="panel-customers" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">العملاء</div>
+          <button class="btn btn-primary btn-sm" onclick="showModal('addCustomerModal')">+ عميل جديد</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>الاسم</th><th>الهاتف</th><th>المدينة</th><th>عدد الطلبات</th><th>إجمالي المشتريات</th></tr></thead>
+            <tbody id="customers-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROFITS ═══ -->
+    <div id="panel-profits" class="panel">
+
+      <!-- بطاقة تكاليف التوصيل -->
+      <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#FFF5EC,#fff)">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="width:38px;height:38px;background:#FF9F43;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" width="20" height="20"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:700">تكاليف التوصيل</div>
+            <div style="font-size:11px;color:var(--text-muted)">تُخصم من صافي الربح تلقائياً</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="position:relative;flex:1">
+            <input type="number" id="delivery-cost-input" min="0" step="0.5" placeholder="أدخل تكلفة التوصيل..."
+              style="width:100%;padding:11px 16px 11px 50px;border:2px solid #FFD4A0;border-radius:10px;
+                     font-family:'Cairo',sans-serif;font-size:15px;font-weight:600;color:var(--text);
+                     background:white;outline:none;transition:border .2s;box-sizing:border-box"
+              onfocus="this.style.borderColor='var(--warning)'"
+              onblur="this.style.borderColor='#FFD4A0'"
+              oninput="previewDeliveryCost(this.value)">
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--text-muted);font-weight:700;pointer-events:none">د.ل</span>
+          </div>
+          <button onclick="saveDeliveryCost()"
+            style="background:var(--warning);color:white;border:none;border-radius:10px;
+                   padding:11px 20px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;
+                   cursor:pointer;white-space:nowrap;flex-shrink:0">
+            💾 حفظ
+          </button>
+          <button onclick="clearDeliveryCost()"
+            style="background:var(--danger-light);color:var(--danger);border:none;border-radius:10px;
+                   padding:11px 14px;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;
+                   cursor:pointer;flex-shrink:0">
+            ✕
+          </button>
+        </div>
+        <div id="delivery-saved-badge" style="display:none;margin-top:10px;background:var(--warning-light);
+             border:1px solid #FFD4A0;color:#a05a10;border-radius:8px;padding:8px 14px;
+             font-size:13px;font-weight:700;text-align:center">
+          📦 تكلفة التوصيل المحفوظة: <span id="delivery-saved-val">0</span> د.ل
+        </div>
+      </div>
+
+      <!-- بطاقات الإحصائيات -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px" class="profits-stats-grid">
+        <div class="stat-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:16px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="stat-icon" style="background:#E6FAF5;width:40px;height:40px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00C896" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <div class="stat-label" style="font-size:12px">إجمالي الإيرادات</div>
+          </div>
+          <div class="stat-val" id="p-revenue" style="font-size:20px;color:var(--primary)">0 د.ل</div>
+        </div>
+        <div class="stat-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:16px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="stat-icon" style="background:#FFF0F3;width:40px;height:40px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FF4D6D" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div class="stat-label" style="font-size:12px">تكاليف المنتجات</div>
+          </div>
+          <div class="stat-val" id="p-costs" style="font-size:20px;color:var(--danger)">0 د.ل</div>
+        </div>
+        <div class="stat-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:16px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="stat-icon" style="background:#FFF5EC;width:40px;height:40px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FF9F43" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </div>
+            <div class="stat-label" style="font-size:12px">تكاليف التوصيل</div>
+          </div>
+          <div class="stat-val" id="p-delivery" style="font-size:20px;color:var(--warning)">0 د.ل</div>
+        </div>
+        <div class="stat-card" style="flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border:2px solid var(--primary)">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="stat-icon" style="background:#E6FAF5;width:40px;height:40px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#28c76f" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+            </div>
+            <div class="stat-label" style="font-size:12px;font-weight:700">صافي الربح الفعلي</div>
+          </div>
+          <div class="stat-val" id="p-net" style="font-size:22px">0 د.ل</div>
+        </div>
+      </div>
+
+      <!-- جدول تفصيلي - بطاقات على الموبايل -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px;font-size:15px">📊 تفصيل الأرباح والخسائر لكل منتج</div>
+
+        <!-- جدول للشاشات الكبيرة -->
+        <div class="table-wrap profit-table-desktop">
+          <table>
+            <thead><tr><th>المنتج</th><th>الكمية المباعة</th><th>الإيراد</th><th>التكلفة</th><th>الربح/الخسارة</th><th>هامش الربح</th><th>الحالة</th></tr></thead>
+            <tbody id="profit-table"></tbody>
+          </table>
+        </div>
+
+        <!-- بطاقات للموبايل -->
+        <div id="profit-cards" class="profit-cards-mobile"></div>
+      </div>
+    </div>
+
+    <!-- ═══ ALERTS ═══ -->
+    <div id="panel-alerts" class="panel">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">التنبيهات والإشعارات</div>
+        <div id="alerts-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══ REPORTS ═══ -->
+    <div id="panel-reports" class="panel">
+
+      <!-- Header -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="reports-header">
+          <div class="reports-header-icon">📋</div>
+          <div class="reports-header-text">
+            <h2>مركز التقارير</h2>
+            <p>اختر نوع التقرير والفترة الزمنية ثم اضغط توليد</p>
+          </div>
+        </div>
+
+        <!-- نوع التقرير -->
+        <div class="form-label" style="margin-bottom:12px">نوع التقرير</div>
+        <div class="report-config-grid" id="report-type-cards">
+          <div class="report-type-card selected" data-val="full" onclick="selectReportType(this)">
+            <div class="rtc-icon">📊</div>
+            <div><div class="rtc-label">تقرير شامل</div><div class="rtc-desc">كل البيانات دفعة واحدة</div></div>
+          </div>
+          <div class="report-type-card" data-val="profit" onclick="selectReportType(this)">
+            <div class="rtc-icon">💰</div>
+            <div><div class="rtc-label">الأرباح والخسائر</div><div class="rtc-desc">تحليل الإيرادات والتكاليف</div></div>
+          </div>
+          <div class="report-type-card" data-val="orders" onclick="selectReportType(this)">
+            <div class="rtc-icon">🛒</div>
+            <div><div class="rtc-label">الطلبات</div><div class="rtc-desc">سجل الطلبات والحالات</div></div>
+          </div>
+          <div class="report-type-card" data-val="products" onclick="selectReportType(this)">
+            <div class="rtc-icon">📦</div>
+            <div><div class="rtc-label">المنتجات</div><div class="rtc-desc">أداء كل منتج بالتفصيل</div></div>
+          </div>
+        </div>
+        <input type="hidden" id="report-type" value="full">
+
+        <!-- الفترة الزمنية -->
+        <div class="form-label" style="margin-bottom:12px">الفترة الزمنية</div>
+        <div class="period-tabs" id="period-tabs">
+          <button class="period-tab active" data-val="اليوم" onclick="selectPeriod(this)">اليوم</button>
+          <button class="period-tab" data-val="آخر 7 أيام" onclick="selectPeriod(this)">آخر 7 أيام</button>
+          <button class="period-tab" data-val="هذا الشهر" onclick="selectPeriod(this)">هذا الشهر</button>
+          <button class="period-tab" data-val="كل الوقت" onclick="selectPeriod(this)">كل الوقت</button>
+        </div>
+        <input type="hidden" id="report-period" value="اليوم">
+
+        <!-- أزرار -->
+        <div class="report-actions-bar">
+          <button class="btn btn-primary" onclick="generateReport()" style="flex:1;justify-content:center;padding:11px 20px;font-size:14px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+            توليد التقرير
+          </button>
+          <button class="btn btn-outline" onclick="copyReport()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            نسخ
+          </button>
+          <button class="btn btn-outline" onclick="printReport()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            طباعة
+          </button>
+        </div>
+      </div>
+
+      <!-- مخرجات التقرير البصري -->
+      <div class="report-visual-output" id="report-visual">
+
+        <!-- بطاقات الملخص -->
+        <div class="report-summary-cards" id="rpt-summary-cards"></div>
+
+        <!-- محتوى التقرير -->
+        <div id="rpt-sections"></div>
+
+        <!-- تذييل -->
+        <div class="report-footer-bar">
+          <span>📅 تاريخ الإصدار: <strong id="rpt-date"></strong></span>
+          <span>⏱ الفترة: <strong id="rpt-period-label"></strong></span>
+          <span>متجري الإلكتروني</span>
+        </div>
+      </div>
+
+      <!-- مخرجات النص القديمة (مخفية، للطباعة/النسخ) -->
+      <div class="report-box" id="report-output"></div>
+
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Add Product -->
+<div class="modal-overlay" id="addProductModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addProductModal')">×</button>
+    <div class="modal-title">إضافة منتج جديد</div>
+    <div class="form-group"><label class="form-label">اسم المنتج</label><input class="form-control" id="mp-name" placeholder="مثال: قهوة عربية"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">سعر التكلفة (د.ل)</label><input class="form-control" id="mp-cost" type="number" step="0.01" min="0" placeholder="0.00" oninput="calcProductPreview()"></div>
+      <div class="form-group"><label class="form-label">سعر البيع (د.ل)</label><input class="form-control" id="mp-sell" type="number" step="0.01" min="0" placeholder="0.00" oninput="calcProductPreview()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">الكمية المتاحة</label><input class="form-control" id="mp-qty" type="number" min="0" step="1" value="1"></div>
+      <div class="form-group"><label class="form-label">الفئة</label>
+        <select class="form-control" id="mp-cat">
+          <option>غذاء ومشروبات</option><option>ملابس</option><option>إلكترونيات</option><option>أدوات منزلية</option><option>أخرى</option>
+        </select>
+      </div>
+    </div>
+    <div class="preview-box" id="product-preview">
+      <div class="preview-row"><span>هامش الربح لكل وحدة</span><span id="pp-margin">-</span></div>
+      <div class="preview-row"><span>نسبة الربح</span><span id="pp-pct">-</span></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="addProduct()" style="flex:1">إضافة المنتج</button>
+      <button class="btn btn-outline" onclick="closeModal('addProductModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Order -->
+<div class="modal-overlay" id="addOrderModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addOrderModal')">×</button>
+    <div class="modal-title">تسجيل طلب جديد</div>
+    <div class="form-group"><label class="form-label">المنتج</label>
+      <select class="form-control" id="mo-product" onchange="fillOrderProduct()">
+        <option value="">-- اختر منتج --</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">الكمية</label><input class="form-control" id="mo-qty" type="number" min="1" step="1" value="1" oninput="calcOrderPreview()"></div>
+      <div class="form-group"><label class="form-label">سعر البيع الفعلي (د.ل)</label><input class="form-control" id="mo-price" type="number" step="0.01" min="0" placeholder="0.00" oninput="calcOrderPreview()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">اسم العميل</label><input class="form-control" id="mo-customer" placeholder="اختياري"></div>
+      <div class="form-group"><label class="form-label">الحالة</label>
+        <select class="form-control" id="mo-status">
+          <option value="confirmed">مؤكد</option><option value="pending">معلق</option><option value="cancelled">ملغى</option>
+        </select>
+      </div>
+    </div>
+    <div class="preview-box" id="order-preview">
+      <div class="preview-row"><span style="color:var(--text-muted)">الإيراد</span><span id="op-revenue">-</span></div>
+      <div class="preview-row"><span style="color:var(--text-muted)">التكلفة</span><span id="op-cost">-</span></div>
+      <div class="preview-total"><span>الربح/الخسارة</span><span id="op-profit">-</span></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="addOrder()" style="flex:1">تسجيل الطلب</button>
+      <button class="btn btn-outline" onclick="closeModal('addOrderModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Customer -->
+<div class="modal-overlay" id="addCustomerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addCustomerModal')">×</button>
+    <div class="modal-title">إضافة عميل جديد</div>
+    <div class="form-group"><label class="form-label">الاسم</label><input class="form-control" id="mc-name" placeholder="اسم العميل"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">رقم الهاتف</label><input class="form-control" id="mc-phone" placeholder="09xxxxxxxx"></div>
+      <div class="form-group"><label class="form-label">المدينة</label><input class="form-control" id="mc-city" placeholder="بنغازي"></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="addCustomer()" style="flex:1">إضافة</button>
+      <button class="btn btn-outline" onclick="closeModal('addCustomerModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ══════════════════════ قاعدة البيانات (localStorage) ══════════════════════
+const DB_KEYS = {
+  products: 'matjari_products',
+  orders:   'matjari_orders',
+  customers:'matjari_customers',
+  meta:     'matjari_meta'
+};
+
+const DEFAULT_PRODUCTS = [
+  {id:1,name:'قهوة عربية',cost:5,sell:12,qty:50,cat:'غذاء ومشروبات'},
+  {id:2,name:'شاي أخضر',cost:3,sell:2.5,qty:30,cat:'غذاء ومشروبات'},
+  {id:3,name:'كتاب تعليمي',cost:25,sell:40,qty:20,cat:'أخرى'},
+  {id:4,name:'قلم حبر',cost:8,sell:6,qty:100,cat:'أدوات منزلية'},
+  {id:5,name:'تي شيرت',cost:18,sell:35,qty:40,cat:'ملابس'}
+];
+const DEFAULT_ORDERS = [
+  {id:'#84201',productId:1,qty:5,price:12,customer:'أحمد محمد',status:'confirmed',date:'2026-04-28'},
+  {id:'#84202',productId:3,qty:2,price:40,customer:'فاطمة علي',status:'confirmed',date:'2026-04-29'},
+  {id:'#84203',productId:2,qty:8,price:2.5,customer:'خالد سالم',status:'pending',date:'2026-04-30'},
+  {id:'#84204',productId:5,qty:3,price:35,customer:'مريم إبراهيم',status:'confirmed',date:'2026-05-01'},
+  {id:'#84205',productId:4,qty:10,price:6,customer:'يوسف عمر',status:'cancelled',date:'2026-05-01'}
+];
+const DEFAULT_CUSTOMERS = [
+  {name:'أحمد محمد',phone:'0913456789',city:'بنغازي'},
+  {name:'فاطمة علي',phone:'0924567890',city:'طرابلس'},
+  {name:'خالد سالم',phone:'0935678901',city:'مصراتة'},
+  {name:'مريم إبراهيم',phone:'0916789012',city:'بنغازي'},
+];
+
+// ── تحميل البيانات من قاعدة البيانات أو استخدام الافتراضية ──
+function dbLoad(key, fallback){
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch(e){ return fallback; }
+}
+
+// ── حفظ فوري عند كل تعديل ──
+function dbSave(key, data){
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch(e){}
+}
+
+function saveProducts(){ dbSave(DB_KEYS.products, products); }
+function saveOrders()  { dbSave(DB_KEYS.orders,   orders);   }
+function saveCustomers(){ dbSave(DB_KEYS.customers,customers); }
+function saveMeta()    {
+  dbSave(DB_KEYS.meta, { nextProductId, nextOrderId, visitors });
+}
+
+// ── إعادة تعيين قاعدة البيانات ──
+function resetDatabase(){
+  if(!confirm('هل تريد حذف جميع البيانات والعودة للبيانات الافتراضية؟\nهذا الإجراء لا يمكن التراجع عنه!')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ── تصدير البيانات (نسخ احتياطي) ──
+function exportDatabase(){
+  const backup = {
+    products, orders, customers,
+    meta:{ nextProductId, nextOrderId, visitors },
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `matjari-backup-${new Date().toLocaleDateString('ar-LY').replace(/\//g,'-')}.json`;
+  a.click();
+  toast('تم تصدير النسخة الاحتياطية','success');
+}
+
+// ── استيراد البيانات ──
+function importDatabase(){
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if(!data.products || !data.orders) throw new Error('ملف غير صالح');
+        if(!confirm('سيتم استبدال جميع البيانات الحالية. هل أنت متأكد؟')) return;
+        localStorage.setItem(DB_KEYS.products,  JSON.stringify(data.products));
+        localStorage.setItem(DB_KEYS.orders,    JSON.stringify(data.orders));
+        localStorage.setItem(DB_KEYS.customers, JSON.stringify(data.customers||[]));
+        if(data.meta) localStorage.setItem(DB_KEYS.meta, JSON.stringify(data.meta));
+        toast('تم استيراد البيانات بنجاح، جاري إعادة التحميل...','success');
+        setTimeout(()=>location.reload(), 1500);
+      } catch(err){ toast('خطأ: الملف غير صالح','danger'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// ══════════════════════ DATA ══════════════════════
+let meta     = dbLoad(DB_KEYS.meta, { nextProductId:6, nextOrderId:84206, visitors:142 });
+let products = dbLoad(DB_KEYS.products,  DEFAULT_PRODUCTS);
+let orders   = dbLoad(DB_KEYS.orders,    DEFAULT_ORDERS);
+let customers= dbLoad(DB_KEYS.customers, DEFAULT_CUSTOMERS);
+
+let nextProductId = meta.nextProductId || 6;
+let nextOrderId   = meta.nextOrderId   || 84206;
+let visitors      = meta.visitors      || 142;
+
+let salesChart = null, profitChart = null;
+
+// ══════════════════════ UTILS ══════════════════════
+function fmt(n){ return (Math.round(n*100)/100).toLocaleString('ar-LY',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtN(n){ return Math.round(n).toLocaleString('ar-LY'); }
+
+function toast(msg, type='success'){
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = {success:'✓',danger:'✕',warning:'⚠'};
+  t.innerHTML = `<span>${icons[type]||'ℹ'}</span> ${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(()=>t.remove(),400); }, 3000);
+}
+
+function showModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function showPanel(name, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.menu-item').forEach(m=>m.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = {
+    dashboard:['لوحة التحكم','مرحباً! إليك ملخص متجرك'],
+    products:['المنتجات','إدارة منتجات متجرك'],
+    orders:['الطلبات','سجل جميع الطلبات'],
+    customers:['العملاء','قائمة العملاء'],
+    profits:['الأرباح والخسائر','تحليل أداء منتجاتك'],
+    alerts:['التنبيهات','تنبيهات تحتاج انتباهك'],
+    reports:['التقارير','توليد وتصدير التقارير']
+  };
+  const [title, sub] = titles[name]||['',''];
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-sub').textContent = sub;
+
+  if(name==='dashboard') renderDashboard();
+  if(name==='products') renderProducts();
+  if(name==='orders') renderOrders();
+  if(name==='customers') renderCustomers();
+  if(name==='profits') renderProfits();
+  if(name==='alerts') renderAlerts();
+}
+
+// ══════════════════════ STATS ══════════════════════
+function getStats(){
+  return products.map(p=>{
+    const po = orders.filter(o=>o.productId===p.id && o.status!=='cancelled');
+    const qty = po.reduce((a,o)=>a+o.qty,0);
+    const rev = po.reduce((a,o)=>a+(o.price*o.qty),0);
+    const cost = po.reduce((a,o)=>a+(p.cost*o.qty),0);
+    const profit = rev-cost;
+    const margin = rev>0?(profit/rev*100):((p.sell-p.cost)/Math.max(p.sell,0.01)*100);
+    return {...p,soldQty:qty,revenue:rev,totalCost:cost,profit,margin};
+  });
+}
+
+// ══════════════════════ DASHBOARD ══════════════════════
+function renderDashboard(){
+  const stats = getStats();
+  const totalRev = stats.reduce((a,s)=>a+s.revenue,0);
+  const totalCost = stats.reduce((a,s)=>a+s.totalCost,0);
+  const totalProfit = totalRev-totalCost;
+  const totalOrders = orders.filter(o=>o.status!=='cancelled').length;
+
+  document.getElementById('s-total-sales').textContent = fmt(totalRev)+' د.ل';
+  document.getElementById('s-visitors').textContent = fmtN(visitors);
+  document.getElementById('s-orders').textContent = totalOrders;
+  document.getElementById('s-profit').textContent = (totalProfit>=0?'+':'')+fmt(totalProfit)+' د.ل';
+  document.getElementById('s-profit').style.color = totalProfit>=0?'var(--success)':'var(--danger)';
+  const pct = totalRev>0?Math.round(totalProfit/totalRev*100):0;
+  document.getElementById('s-profit-change').textContent = (pct>=0?'+':'')+pct+'% هامش';
+  document.getElementById('s-profit-change').className = 'stat-change '+(pct>=0?'pos':'neg');
+
+  // Top products
+  const top = [...stats].sort((a,b)=>b.revenue-a.revenue).slice(0,5);
+  document.getElementById('top-products').innerHTML = top.map(s=>`
+    <tr>
+      <td><div style="font-weight:600">${s.name}</div><div style="font-size:11px;color:var(--text-muted)">${s.cat}</div></td>
+      <td>${s.soldQty}</td>
+      <td style="font-weight:600;color:var(--primary)">${fmt(s.revenue)} د.ل</td>
+    </tr>`).join('') || '<tr><td colspan="3" class="empty"><div class="empty-icon">📦</div><div>لا توجد مبيعات</div></td></tr>';
+
+  // Recent orders
+  const recent = [...orders].reverse().slice(0,5);
+  document.getElementById('recent-orders').innerHTML = recent.map(o=>{
+    const p = products.find(x=>x.id===o.productId);
+    const profit = (o.price-p?.cost||0)*o.qty;
+    return `<div class="order-item">
+      <div><div class="order-id">${o.id}</div><div class="order-date">${p?.name||'-'} · ${o.date}</div></div>
+      <div style="text-align:left">
+        <div class="order-price">${fmt(o.price*o.qty)} د.ل</div>
+        <span class="badge ${o.status==='confirmed'?'badge-success':o.status==='pending'?'badge-warning':'badge-danger'}">${o.status==='confirmed'?'مؤكد':o.status==='pending'?'معلق':'ملغى'}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Customer stats
+  document.getElementById('c-orders').textContent = orders.filter(o=>o.status==='confirmed').length;
+  document.getElementById('c-carts').textContent = orders.filter(o=>o.status==='pending').length;
+  document.getElementById('c-visits').textContent = visitors;
+
+  // Order status bars
+  const conf = orders.filter(o=>o.status==='confirmed').length;
+  const pend = orders.filter(o=>o.status==='pending').length;
+  const canc = orders.filter(o=>o.status==='cancelled').length;
+  const tot = orders.length||1;
+  document.getElementById('order-status-bars').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+      <span style="width:60px;color:var(--text-muted)">مؤكد</span>
+      <div style="flex:1;height:8px;background:var(--bg);border-radius:4px"><div style="width:${conf/tot*100}%;height:8px;background:var(--success);border-radius:4px"></div></div>
+      <span style="width:20px;font-weight:600">${conf}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+      <span style="width:60px;color:var(--text-muted)">معلق</span>
+      <div style="flex:1;height:8px;background:var(--bg);border-radius:4px"><div style="width:${pend/tot*100}%;height:8px;background:var(--warning);border-radius:4px"></div></div>
+      <span style="width:20px;font-weight:600">${pend}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+      <span style="width:60px;color:var(--text-muted)">ملغى</span>
+      <div style="flex:1;height:8px;background:var(--bg);border-radius:4px"><div style="width:${canc/tot*100}%;height:8px;background:var(--danger);border-radius:4px"></div></div>
+      <span style="width:20px;font-weight:600">${canc}</span>
+    </div>`;
+
+  renderCharts(stats);
+  updateAlertBadge();
+}
+
+function renderCharts(stats){
+  // Sales chart - last 7 days
+  const days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const salesData = [0,0,0,0,0,0,0].map((_,i)=>Math.round(Math.random()*200+50));
+  salesData[4] = orders.filter(o=>o.status==='confirmed').reduce((a,o)=>a+o.price*o.qty,0)||115.5;
+
+  if(salesChart) salesChart.destroy();
+  salesChart = new Chart(document.getElementById('salesChart'),{
+    type:'line',
+    data:{labels:days,datasets:[{label:'المبيعات',data:salesData,borderColor:'#00C896',backgroundColor:'rgba(0,200,150,0.08)',tension:0.4,fill:true,pointBackgroundColor:'#00C896',pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},color:'#8a94a6'}},y:{ticks:{callback:v=>v+' د.ل',font:{size:10},color:'#8a94a6'},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+
+  // Profit chart by product
+  const colors = stats.map(s=>s.profit>=0?'#28c76f':'#FF4D6D');
+  const borders = stats.map(s=>s.profit>=0?'#1a9a52':'#cc2040');
+  if(profitChart) profitChart.destroy();
+  profitChart = new Chart(document.getElementById('profitChart'),{
+    type:'bar',
+    data:{labels:stats.map(s=>s.name),datasets:[{label:'الربح/الخسارة',data:stats.map(s=>parseFloat(s.profit.toFixed(2))),backgroundColor:colors,borderColor:borders,borderWidth:1.5,borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10},color:'#8a94a6'}},y:{ticks:{callback:v=>(v>=0?'+':'')+v+' د.ل',font:{size:10},color:'#8a94a6'},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+}
+
+// ══════════════════════ PRODUCTS ══════════════════════
+function renderProducts(filter='', cat=''){
+  let list = products;
+  if(filter) list = list.filter(p=>p.name.includes(filter));
+  if(cat) list = list.filter(p=>p.cat===cat);
+  document.getElementById('products-table').innerHTML = list.map(p=>{
+    const margin = ((p.sell-p.cost)/Math.max(p.sell,0.01)*100).toFixed(1);
+    const status = p.sell<p.cost?'خاسر':parseFloat(margin)<10?'هامش منخفض':'رابح';
+    const sc = p.sell<p.cost?'badge-danger':parseFloat(margin)<10?'badge-warning':'badge-success';
+    return `<tr>
+      <td><div style="font-weight:600">${p.name}</div></td>
+      <td><span class="badge badge-muted">${p.cat}</span></td>
+      <td>${fmt(p.cost)} د.ل</td>
+      <td>${fmt(p.sell)} د.ل</td>
+      <td>${p.qty}</td>
+      <td><span class="badge ${sc}">${status}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="deleteProduct(${p.id})">حذف</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7"><div class="empty"><div class="empty-icon">📦</div><div class="empty-text">لا توجد منتجات</div></div></td></tr>';
+}
+
+function filterProducts(v){ renderProducts(v); }
+function filterCategory(v){ renderProducts('', v); }
+
+function addProduct(){
+  const name = document.getElementById('mp-name').value.trim();
+  const cost = parseFloat(document.getElementById('mp-cost').value);
+  const sell = parseFloat(document.getElementById('mp-sell').value);
+  const qty = parseInt(document.getElementById('mp-qty').value)||1;
+  const cat = document.getElementById('mp-cat').value;
+  if(!name||isNaN(cost)||isNaN(sell)){toast('يرجى تعبئة جميع الحقول','warning');return;}
+  products.push({id:nextProductId++,name,cost,sell,qty,cat});
+  saveProducts(); saveMeta();
+  closeModal('addProductModal');
+  document.getElementById('mp-name').value='';
+  document.getElementById('mp-cost').value='';
+  document.getElementById('mp-sell').value='';
+  renderProducts();
+  populateProductSelect();
+  if(sell<cost) toast(`تحذير: ${name} سعر البيع أقل من التكلفة!`,'warning');
+  else toast(`تم إضافة ${name} بنجاح ✓ (تم الحفظ)`,'success');
+}
+
+function deleteProduct(id){
+  if(!confirm('هل تريد حذف هذا المنتج؟')) return;
+  products = products.filter(p=>p.id!==id);
+  orders = orders.filter(o=>o.productId!==id);
+  saveProducts(); saveOrders();
+  renderProducts();
+  toast('تم حذف المنتج','danger');
+}
+
+function calcProductPreview(){
+  const cost = parseFloat(document.getElementById('mp-cost').value)||0;
+  const sell = parseFloat(document.getElementById('mp-sell').value)||0;
+  if(!cost&&!sell){document.getElementById('product-preview').style.display='none';return;}
+  const margin = sell-cost;
+  const pct = sell>0?(margin/sell*100).toFixed(1):0;
+  document.getElementById('product-preview').style.display='block';
+  document.getElementById('pp-margin').textContent = (margin>=0?'+':'')+fmt(margin)+' د.ل';
+  document.getElementById('pp-margin').style.color = margin>=0?'var(--success)':'var(--danger)';
+  document.getElementById('pp-pct').textContent = (pct>=0?'+':'')+pct+'%';
+  document.getElementById('pp-pct').style.color = pct>=0?'var(--success)':'var(--danger)';
+}
+
+// ══════════════════════ ORDERS ══════════════════════
+function changeOrderStatus(orderId, newStatus){
+  const o = orders.find(x=>x.id===orderId);
+  if(!o) return;
+  o.status = newStatus;
+  saveOrders();
+  renderOrders();
+  updateAlertBadge();
+  const labels = {confirmed:'مؤكد ✓', pending:'معلق', cancelled:'ملغى'};
+  toast(`تم تغيير حالة الطلب ${orderId} إلى: ${labels[newStatus]}`, newStatus==='confirmed'?'success':newStatus==='cancelled'?'danger':'warning');
+}
+
+function renderOrders(){
+  document.getElementById('orders-table').innerHTML = [...orders].reverse().map(o=>{
+    const p = products.find(x=>x.id===o.productId);
+    const profit = o.status!=='cancelled'?(o.price-(p?.cost||0))*o.qty:0;
+    const statusColor = o.status==='confirmed'?'var(--success)':o.status==='pending'?'var(--warning)':'var(--danger)';
+    const statusBg    = o.status==='confirmed'?'var(--success-light)':o.status==='pending'?'var(--warning-light)':'var(--danger-light)';
+    return `<tr>
+      <td style="font-weight:600">${o.id}</td>
+      <td>${p?.name||'-'}</td>
+      <td>${o.qty}</td>
+      <td>${fmt(o.price)} د.ل</td>
+      <td>${p?fmt(p.cost*o.qty)+' د.ل':'-'}</td>
+      <td style="font-weight:600;color:${profit>0?'var(--success)':profit<0?'var(--danger)':'var(--text-muted)'}">${o.status==='cancelled'?'-':(profit>=0?'+':'')+fmt(profit)+' د.ل'}</td>
+      <td>
+        <select onchange="changeOrderStatus('${o.id}', this.value)"
+          style="border:1.5px solid ${statusColor};background:${statusBg};color:${statusColor};
+                 border-radius:20px;padding:4px 10px;font-family:'Cairo',sans-serif;
+                 font-size:12px;font-weight:700;cursor:pointer;outline:none;appearance:none;
+                 -webkit-appearance:none;text-align:center;">
+          <option value="confirmed" ${o.status==='confirmed'?'selected':''}>✓ مؤكد</option>
+          <option value="pending"   ${o.status==='pending'  ?'selected':''}>⏳ معلق</option>
+          <option value="cancelled" ${o.status==='cancelled'?'selected':''}>✕ ملغى</option>
+        </select>
+      </td>
+      <td style="color:var(--text-muted);font-size:12px">${o.date}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">لا توجد طلبات</div></div></td></tr>';
+}
+
+function populateProductSelect(){
+  const sel = document.getElementById('mo-product');
+  sel.innerHTML = '<option value="">-- اختر منتج --</option>'+
+    products.map(p=>`<option value="${p.id}">${p.name} (بيع: ${fmt(p.sell)} د.ل)</option>`).join('');
+}
+
+function fillOrderProduct(){
+  const id = parseInt(document.getElementById('mo-product').value);
+  const p = products.find(x=>x.id===id);
+  if(p) document.getElementById('mo-price').value = p.sell.toFixed(2);
+  calcOrderPreview();
+}
+
+function calcOrderPreview(){
+  const id = parseInt(document.getElementById('mo-product').value);
+  const qty = parseInt(document.getElementById('mo-qty').value)||0;
+  const price = parseFloat(document.getElementById('mo-price').value)||0;
+  const p = products.find(x=>x.id===id);
+  const prev = document.getElementById('order-preview');
+  if(!p||qty<=0){prev.style.display='none';return;}
+  const rev = price*qty;
+  const cost = p.cost*qty;
+  const profit = rev-cost;
+  prev.style.display='block';
+  document.getElementById('op-revenue').textContent = fmt(rev)+' د.ل';
+  document.getElementById('op-cost').textContent = fmt(cost)+' د.ل';
+  document.getElementById('op-profit').textContent = (profit>=0?'+':'')+fmt(profit)+' د.ل';
+  document.getElementById('op-profit').style.color = profit>=0?'var(--success)':'var(--danger)';
+}
+
+function addOrder(){
+  const id = parseInt(document.getElementById('mo-product').value);
+  const qty = parseInt(document.getElementById('mo-qty').value)||0;
+  const price = parseFloat(document.getElementById('mo-price').value)||0;
+  const customer = document.getElementById('mo-customer').value||'عميل';
+  const status = document.getElementById('mo-status').value;
+  const p = products.find(x=>x.id===id);
+  if(!p||qty<=0||isNaN(price)){toast('يرجى تعبئة جميع البيانات','warning');return;}
+  const today = new Date().toISOString().split('T')[0];
+  orders.push({id:`#${nextOrderId++}`,productId:id,qty,price,customer,status,date:today});
+  saveOrders(); saveMeta();
+  closeModal('addOrderModal');
+  document.getElementById('mo-product').value='';
+  document.getElementById('mo-qty').value='1';
+  document.getElementById('mo-price').value='';
+  document.getElementById('mo-customer').value='';
+  document.getElementById('order-preview').style.display='none';
+  renderOrders();
+  updateAlertBadge();
+  const profit=(price-p.cost)*qty;
+  if(profit<0) toast(`تحذير: الطلب خاسر بـ ${fmt(Math.abs(profit))} د.ل`,'warning');
+  else toast('تم تسجيل الطلب بنجاح','success');
+}
+
+// ══════════════════════ CUSTOMERS ══════════════════════
+function renderCustomers(){
+  document.getElementById('customers-table').innerHTML = customers.map(c=>{
+    const co = orders.filter(o=>o.customer===c.name && o.status==='confirmed');
+    const total = co.reduce((a,o)=>a+o.price*o.qty,0);
+    return `<tr>
+      <td><div style="font-weight:600">${c.name}</div></td>
+      <td style="direction:ltr;text-align:right">${c.phone}</td>
+      <td>${c.city}</td>
+      <td>${co.length}</td>
+      <td style="font-weight:600;color:var(--primary)">${fmt(total)} د.ل</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5"><div class="empty"><div class="empty-icon">👥</div><div class="empty-text">لا يوجد عملاء</div></div></td></tr>';
+}
+
+function addCustomer(){
+  const name = document.getElementById('mc-name').value.trim();
+  const phone = document.getElementById('mc-phone').value.trim();
+  const city = document.getElementById('mc-city').value.trim();
+  if(!name){toast('يرجى إدخال الاسم','warning');return;}
+  customers.push({name,phone,city});
+  saveCustomers();
+  closeModal('addCustomerModal');
+  renderCustomers();
+  toast('تم إضافة العميل ✓ (تم الحفظ)','success');
+}
+
+// ══════════════════════ DELIVERY COST ══════════════════════
+function getDeliveryCost(){
+  try { return parseFloat(localStorage.getItem('matjari_delivery')||'0')||0; } catch(e){ return 0; }
+}
+function previewDeliveryCost(val){
+  // live feedback only - save on button click
+}
+function saveDeliveryCost(){
+  const val = parseFloat(document.getElementById('delivery-cost-input').value)||0;
+  if(val<0){toast('القيمة يجب أن تكون أكبر من أو تساوي صفر','warning');return;}
+  localStorage.setItem('matjari_delivery', val.toString());
+  renderProfits();
+  toast(`تم حفظ تكلفة التوصيل: ${fmt(val)} د.ل ✓`,'success');
+}
+function clearDeliveryCost(){
+  localStorage.removeItem('matjari_delivery');
+  document.getElementById('delivery-cost-input').value='';
+  renderProfits();
+  toast('تم مسح تكلفة التوصيل','warning');
+}
+
+// ══════════════════════ PROFITS ══════════════════════
+function renderProfits(){
+  const stats = getStats();
+  const totalRev  = stats.reduce((a,s)=>a+s.revenue,0);
+  const totalCost = stats.reduce((a,s)=>a+s.totalCost,0);
+  const delivery  = getDeliveryCost();
+  const totalProfit = totalRev - totalCost - delivery;
+
+  document.getElementById('p-revenue').textContent  = fmt(totalRev)+' د.ل';
+  document.getElementById('p-costs').textContent    = fmt(totalCost)+' د.ل';
+  document.getElementById('p-delivery').textContent = fmt(delivery)+' د.ل';
+  document.getElementById('p-net').textContent      = (totalProfit>=0?'+':'')+fmt(totalProfit)+' د.ل';
+  document.getElementById('p-net').style.color      = totalProfit>=0?'var(--success)':'var(--danger)';
+
+  // sync input field and badge
+  const input = document.getElementById('delivery-cost-input');
+  if(input) input.value = delivery>0?delivery:'';
+  const badge = document.getElementById('delivery-saved-badge');
+  if(badge){
+    badge.style.display = delivery>0?'block':'none';
+    document.getElementById('delivery-saved-val').textContent = fmt(delivery);
+  }
+
+  // ── جدول الشاشات الكبيرة ──
+  document.getElementById('profit-table').innerHTML = stats.map(s=>{
+    const sc = s.profit>0?'badge-success':s.profit<0?'badge-danger':'badge-muted';
+    const label = s.profit>0?'رابح':s.profit<0?'خاسر':'متعادل';
+    return `<tr>
+      <td><div style="font-weight:600">${s.name}</div><div style="font-size:11px;color:var(--text-muted)">${s.cat}</div></td>
+      <td>${s.soldQty}</td>
+      <td>${fmt(s.revenue)} د.ل</td>
+      <td>${fmt(s.totalCost)} د.ل</td>
+      <td style="font-weight:700;color:${s.profit>=0?'var(--success)':'var(--danger)'}">${s.profit>=0?'+':''}${fmt(s.profit)} د.ل</td>
+      <td>${s.soldQty>0?s.margin.toFixed(1)+'%':((s.sell-s.cost)/Math.max(s.sell,0.01)*100).toFixed(1)+'%'}</td>
+      <td><span class="badge ${sc}">${label}</span></td>
+    </tr>`;
+  }).join('');
+
+  // ── بطاقات الموبايل ──
+  document.getElementById('profit-cards').innerHTML = stats.map(s=>{
+    const sc    = s.profit>0?'badge-success':s.profit<0?'badge-danger':'badge-muted';
+    const label = s.profit>0?'رابح':s.profit<0?'خاسر':'متعادل';
+    const pColor= s.profit>=0?'var(--success)':'var(--danger)';
+    const margin= s.soldQty>0?s.margin.toFixed(1):((s.sell-s.cost)/Math.max(s.sell,0.01)*100).toFixed(1);
+    return `
+    <div class="profit-card">
+      <div class="profit-card-header">
+        <div>
+          <div class="profit-card-name">${s.name}</div>
+          <div class="profit-card-cat">${s.cat}</div>
+        </div>
+        <span class="badge ${sc}">${label}</span>
+      </div>
+      <div class="profit-card-rows">
+        <div class="profit-card-item">
+          <div class="profit-card-item-label">الكمية المباعة</div>
+          <div class="profit-card-item-val">${s.soldQty} وحدة</div>
+        </div>
+        <div class="profit-card-item">
+          <div class="profit-card-item-label">هامش الربح</div>
+          <div class="profit-card-item-val" style="color:${pColor}">${margin}%</div>
+        </div>
+        <div class="profit-card-item">
+          <div class="profit-card-item-label">الإيراد</div>
+          <div class="profit-card-item-val" style="color:var(--primary)">${fmt(s.revenue)} د.ل</div>
+        </div>
+        <div class="profit-card-item">
+          <div class="profit-card-item-label">التكلفة</div>
+          <div class="profit-card-item-val" style="color:var(--danger)">${fmt(s.totalCost)} د.ل</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding:10px;border-radius:8px;background:${s.profit>=0?'var(--success-light)':'var(--danger-light)'};
+                  display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;font-weight:600;color:${pColor}">الربح / الخسارة</span>
+        <span style="font-size:16px;font-weight:800;color:${pColor}">${s.profit>=0?'+':''}${fmt(s.profit)} د.ل</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════ ALERTS ══════════════════════
+function getAlerts(){
+  const stats = getStats();
+  const alerts = [];
+  stats.forEach(s=>{
+    if(s.sell<s.cost) alerts.push({type:'danger',title:`خسارة مؤكدة: ${s.name}`,msg:`سعر البيع (${fmt(s.sell)} د.ل) أقل من التكلفة (${fmt(s.cost)} د.ل). تخسر ${fmt(s.cost-s.sell)} د.ل على كل وحدة مباعة.`});
+    else if(s.profit<0 && s.soldQty>0) alerts.push({type:'danger',title:`خسارة في المبيعات: ${s.name}`,msg:`خسرت ${fmt(Math.abs(s.profit))} د.ل على ${s.soldQty} وحدة مباعة. راجع أسعار بيعك.`});
+    else if(s.margin<10 && s.soldQty>0) alerts.push({type:'warning',title:`هامش ربح منخفض: ${s.name}`,msg:`هامش الربح ${s.margin.toFixed(1)}% فقط. يُنصح برفع السعر أو تخفيض التكلفة.`});
+    else if(s.profit>0) alerts.push({type:'success',title:`أداء جيد: ${s.name}`,msg:`ربح ${fmt(s.profit)} د.ل بهامش ${s.soldQty>0?s.margin.toFixed(1):((s.sell-s.cost)/Math.max(s.sell,0.01)*100).toFixed(1)}%`});
+  });
+  return alerts;
+}
+
+function renderAlerts(){
+  const alerts = getAlerts();
+  const el = document.getElementById('alerts-list');
+  if(!alerts.length){el.innerHTML='<div class="empty"><div class="empty-icon">✓</div><div class="empty-text">لا توجد تنبيهات حالياً</div></div>';return;}
+  el.innerHTML = alerts.map(a=>`
+    <div class="alert-banner alert-${a.type}">
+      <div class="alert-icon">${a.type==='danger'?'⚠':a.type==='warning'?'⚡':'✓'}</div>
+      <div class="alert-msg"><div class="alert-title">${a.title}</div>${a.msg}</div>
+    </div>`).join('');
+}
+
+function updateAlertBadge(){
+  const danger = getAlerts().filter(a=>a.type==='danger').length;
+  const badge = document.getElementById('alert-badge');
+  if(danger>0){badge.textContent=danger;badge.style.display='inline-block';}
+  else badge.style.display='none';
+}
+
+// ══════════════════════ REPORTS ══════════════════════
+function selectReportType(el){
+  document.querySelectorAll('.report-type-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('report-type').value = el.dataset.val;
+}
+function selectPeriod(el){
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('report-period').value = el.dataset.val;
+}
+
+function generateReport(){
+  const type   = document.getElementById('report-type').value;
+  const period = document.getElementById('report-period').value;
+  const stats  = getStats();
+  const totalRev    = stats.reduce((a,s)=>a+s.revenue,0);
+  const totalCost   = stats.reduce((a,s)=>a+s.totalCost,0);
+  const totalProfit = totalRev - totalCost;
+  const now = new Date().toLocaleDateString('ar-LY');
+
+  // ── تحديث التذييل ──
+  document.getElementById('rpt-date').textContent = now;
+  document.getElementById('rpt-period-label').textContent = period;
+
+  // ── بطاقات الملخص ──
+  let summaryCards = '';
+  if(type==='full'||type==='profit'){
+    const marginPct = totalRev>0?(totalProfit/totalRev*100).toFixed(1):0;
+    summaryCards += `
+      <div class="rsc" style="background:var(--primary-light);color:var(--primary-dark)">
+        <div class="rsc-label">إجمالي الإيرادات</div>
+        <div class="rsc-val">${fmt(totalRev)} <small style="font-size:13px">د.ل</small></div>
+      </div>
+      <div class="rsc" style="background:var(--danger-light);color:#b02040">
+        <div class="rsc-label">إجمالي التكاليف</div>
+        <div class="rsc-val">${fmt(totalCost)} <small style="font-size:13px">د.ل</small></div>
+      </div>
+      <div class="rsc" style="background:${totalProfit>=0?'var(--success-light)':'var(--danger-light)'};color:${totalProfit>=0?'#0e5c33':'#b02040'}">
+        <div class="rsc-label">صافي الربح</div>
+        <div class="rsc-val">${totalProfit>=0?'+':''}${fmt(totalProfit)} <small style="font-size:13px">د.ل</small></div>
+      </div>`;
+  } else if(type==='orders'){
+    const conf = orders.filter(o=>o.status==='confirmed').length;
+    const pend = orders.filter(o=>o.status==='pending').length;
+    const canc = orders.filter(o=>o.status==='cancelled').length;
+    summaryCards += `
+      <div class="rsc" style="background:var(--success-light);color:#0e5c33">
+        <div class="rsc-label">مؤكدة</div><div class="rsc-val">${conf}</div>
+      </div>
+      <div class="rsc" style="background:var(--warning-light);color:#a05a10">
+        <div class="rsc-label">معلقة</div><div class="rsc-val">${pend}</div>
+      </div>
+      <div class="rsc" style="background:var(--danger-light);color:#b02040">
+        <div class="rsc-label">ملغاة</div><div class="rsc-val">${canc}</div>
+      </div>`;
+  } else if(type==='products'){
+    const profitable = stats.filter(s=>s.profit>0).length;
+    const losing = stats.filter(s=>s.profit<0).length;
+    summaryCards += `
+      <div class="rsc" style="background:var(--primary-light);color:var(--primary-dark)">
+        <div class="rsc-label">إجمالي المنتجات</div><div class="rsc-val">${stats.length}</div>
+      </div>
+      <div class="rsc" style="background:var(--success-light);color:#0e5c33">
+        <div class="rsc-label">منتجات رابحة</div><div class="rsc-val">${profitable}</div>
+      </div>
+      <div class="rsc" style="background:var(--danger-light);color:#b02040">
+        <div class="rsc-label">منتجات خاسرة</div><div class="rsc-val">${losing}</div>
+      </div>`;
+  }
+  document.getElementById('rpt-summary-cards').innerHTML = summaryCards;
+
+  // ── أقسام التقرير ──
+  let sections = '';
+
+  if(type==='full'||type==='profit'){
+    sections += `
+    <div class="report-section">
+      <div class="report-section-header">
+        <span style="font-size:18px">💰</span>
+        <span>ملخص الأرباح والخسائر</span>
+      </div>
+      <div class="report-section-body">
+        <table>
+          <thead><tr><th>البند</th><th>القيمة</th><th>النسبة</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span style="font-weight:600">إجمالي الإيرادات</span></td>
+              <td style="color:var(--primary);font-weight:700">${fmt(totalRev)} د.ل</td>
+              <td><span class="badge badge-info">100%</span></td>
+            </tr>
+            <tr>
+              <td><span style="font-weight:600">إجمالي التكاليف</span></td>
+              <td style="color:var(--danger);font-weight:700">${fmt(totalCost)} د.ل</td>
+              <td><span class="badge badge-warning">${totalRev>0?(totalCost/totalRev*100).toFixed(1):0}%</span></td>
+            </tr>
+            <tr style="background:${totalProfit>=0?'var(--success-light)':'var(--danger-light)'}">
+              <td><span style="font-weight:700">صافي الربح/الخسارة</span></td>
+              <td style="color:${totalProfit>=0?'var(--success)':'var(--danger)'};font-weight:800;font-size:15px">${totalProfit>=0?'+':''}${fmt(totalProfit)} د.ل</td>
+              <td><span class="badge ${totalProfit>=0?'badge-success':'badge-danger'}">${totalRev>0?(totalProfit/totalRev*100).toFixed(1):0}%</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  if(type==='full'||type==='products'){
+    const rows = stats.map(s=>{
+      const sc = s.profit>0?'badge-success':s.profit<0?'badge-danger':'badge-muted';
+      const label = s.profit>0?'رابح':s.profit<0?'خاسر':'متعادل';
+      const margin = s.soldQty>0?s.margin.toFixed(1):((s.sell-s.cost)/Math.max(s.sell,0.01)*100).toFixed(1);
+      return `<tr>
+        <td><div style="font-weight:600">${s.name}</div><div style="font-size:11px;color:var(--text-muted)">${s.cat}</div></td>
+        <td>${s.soldQty} وحدة</td>
+        <td style="color:var(--primary);font-weight:600">${fmt(s.revenue)} د.ل</td>
+        <td style="color:var(--danger)">${fmt(s.totalCost)} د.ل</td>
+        <td style="font-weight:700;color:${s.profit>=0?'var(--success)':'var(--danger)'}">${s.profit>=0?'+':''}${fmt(s.profit)} د.ل</td>
+        <td>${margin}%</td>
+        <td><span class="badge ${sc}">${label}</span></td>
+      </tr>`;
+    }).join('');
+    sections += `
+    <div class="report-section">
+      <div class="report-section-header">
+        <span style="font-size:18px">📦</span>
+        <span>تفصيل المنتجات</span>
+      </div>
+      <div class="report-section-body table-wrap">
+        <table>
+          <thead><tr><th>المنتج</th><th>الكمية</th><th>الإيراد</th><th>التكلفة</th><th>الربح</th><th>الهامش</th><th>الحالة</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  if(type==='full'||type==='orders'){
+    const lastOrders = orders.slice(-10).reverse();
+    const rows = lastOrders.map(o=>{
+      const p = products.find(x=>x.id===o.productId);
+      const sc = o.status==='confirmed'?'badge-success':o.status==='pending'?'badge-warning':'badge-danger';
+      const label = o.status==='confirmed'?'مؤكد':o.status==='pending'?'معلق':'ملغى';
+      return `<tr>
+        <td style="font-weight:600">${o.id}</td>
+        <td>${p?.name||'-'}</td>
+        <td>${o.customer||'—'}</td>
+        <td>${o.qty} وحدة</td>
+        <td style="font-weight:600;color:var(--primary)">${fmt(o.price*o.qty)} د.ل</td>
+        <td>${o.date||'—'}</td>
+        <td><span class="badge ${sc}">${label}</span></td>
+      </tr>`;
+    }).join('');
+    sections += `
+    <div class="report-section">
+      <div class="report-section-header">
+        <span style="font-size:18px">🛒</span>
+        <span>سجل الطلبات (آخر 10 طلبات)</span>
+      </div>
+      <div class="report-section-body table-wrap">
+        <table>
+          <thead><tr><th>رقم الطلب</th><th>المنتج</th><th>العميل</th><th>الكمية</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('rpt-sections').innerHTML = sections;
+  const visual = document.getElementById('report-visual');
+  visual.classList.add('visible');
+  visual.scrollIntoView({behavior:'smooth', block:'start'});
+
+  // ── نص للطباعة/النسخ (مخفي) ──
+  const marginPct = totalRev>0?(totalProfit/totalRev*100).toFixed(1):0;
+  let r = `══════════════════════════════════════\n`;
+  r += `      تقرير متجري الإلكتروني\n`;
+  r += `      التاريخ: ${now}   |   الفترة: ${period}\n`;
+  r += `══════════════════════════════════════\n\n`;
+  if(type==='full'||type==='profit'){
+    r += `📊 ملخص الأرباح والخسائر\n${'─'.repeat(38)}\n`;
+    r += `  إجمالي الإيرادات   : ${fmt(totalRev)} د.ل\n`;
+    r += `  إجمالي التكاليف    : ${fmt(totalCost)} د.ل\n`;
+    r += `  صافي الربح/الخسارة : ${totalProfit>=0?'+':''}${fmt(totalProfit)} د.ل\n`;
+    r += `  هامش الربح الإجمالي: ${marginPct}%\n\n`;
+  }
+  if(type==='full'||type==='products'){
+    r += `📦 تفصيل المنتجات\n${'─'.repeat(38)}\n`;
+    stats.forEach(s=>{
+      r += `\n  ${s.name}\n`;
+      r += `    التكلفة: ${fmt(s.cost)} د.ل | السعر: ${fmt(s.sell)} د.ل\n`;
+      r += `    الكمية المباعة: ${s.soldQty} | الإيراد: ${fmt(s.revenue)} د.ل\n`;
+      r += `    الربح: ${s.profit>=0?'+':''}${fmt(s.profit)} د.ل [${s.profit>0?'رابح':s.profit<0?'خاسر':'متعادل'}]\n`;
+    });
+    r += '\n';
+  }
+  if(type==='full'||type==='orders'){
+    r += `🛒 سجل الطلبات\n${'─'.repeat(38)}\n`;
+    r += `  إجمالي الطلبات: ${orders.length}\n`;
+    r += `  مؤكدة: ${orders.filter(o=>o.status==='confirmed').length}\n`;
+    r += `  معلقة: ${orders.filter(o=>o.status==='pending').length}\n`;
+    r += `  ملغاة: ${orders.filter(o=>o.status==='cancelled').length}\n\n`;
+  }
+  r += `══════════════════════════════════════\n      نهاية التقرير\n══════════════════════════════════════`;
+  document.getElementById('report-output').textContent = r;
+  toast('تم توليد التقرير بنجاح ✓','success');
+}
+
+function copyReport(){
+  const text = document.getElementById('report-output').textContent;
+  if(!text){toast('أنشئ التقرير أولاً','warning');return;}
+  navigator.clipboard.writeText(text).then(()=>toast('تم نسخ التقرير!','success'));
+}
+
+function printReport(){
+  const text = document.getElementById('report-output').textContent;
+  if(!text){toast('أنشئ التقرير أولاً','warning');return;}
+  const w = window.open('','_blank');
+  w.document.write(`<html dir="rtl"><body style="font-family:monospace;white-space:pre;padding:20px">${text}</body></html>`);
+  w.print();
+}
+
+// ══════════════════════ INIT ══════════════════════
+populateProductSelect();
+renderDashboard();
+updateAlertBadge();
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
